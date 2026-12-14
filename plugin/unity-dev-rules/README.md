@@ -29,6 +29,7 @@ Known limitation (phase 2): files removed upstream in the rules repo are not pru
 | Skill | Purpose |
 |-------|---------|
 | `coding-standards` | Unity naming conventions, file structure, SOLID principles, and formatting rules. Invoke before writing or reviewing any code. |
+| `design-lessons` | Style and design lessons learned from real issues (naming, responsibility placement, validation, logging, refactoring, testing, diagnosis, performance). Complements `coding-standards`. |
 | `deliberate-development` | Three-phase protocol (Understand -> Design -> Implement) for new features and architectural changes. |
 | `self-review` | Risk & compliance checklist plus Self-Analysis Report templates. Trigger after code modifications >50 lines or refactoring. |
 | `sharelogger-usage` | Replaces Debug.Log / Console.WriteLine with ShareLogger.Instance calls. Trigger whenever logging code is added or modified. |

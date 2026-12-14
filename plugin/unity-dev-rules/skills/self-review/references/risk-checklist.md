@@ -15,7 +15,7 @@
 - [ ] **DRY**: No logic duplicated >3 times.
 - [ ] **Scope**: Modifications strictly within authorized scope.
 
-## Part 2: Risk Avoidance (from `postmortem-patterns.mdc`)
+## Part 2: Risk Avoidance (from `postmortem-patterns.mdc`; items marked `design-lessons` come from that skill)
 
 ### Unity Specifics
 - [ ] **Null Checks**: `GetComponent` results are checked.
@@ -24,7 +24,7 @@
 - [ ] **Events**: Every `+=` has corresponding `-=` in `OnDestroy`/`OnDisable`.
 - [ ] **Disposal**: Disposal order is reverse of initialization.
 - [ ] **ScriptableObjects**: No runtime modification of shared assets (use instances).
-- [ ] **Performance**: No `GameObject.Find` or `GetComponent` in `Update`.
+- [ ] **Performance**: No `GameObject.Find` or `GetComponent` in `Update`. (`design-lessons`)
 
 ### Unity Editor
 - [ ] **Scene State**: Check `isLoaded` before accessing scene objects in Editor Windows.
@@ -35,8 +35,8 @@
 - [ ] **Collections**: No modification during iteration.
 - [ ] **Async**: No `async void` (except events). Use `async Task`.
 - [ ] **Closures**: Loop variables captured correctly.
-- [ ] **Boxing**: Avoid frequent boxing in hot paths.
+- [ ] **Boxing**: Avoid frequent boxing in hot paths. (`design-lessons`)
 
 ### Architecture
-- [ ] **Circular Deps**: No bidirectional module references.
-- [ ] **Magic Values**: Use constants/enums, not hardcoded strings/numbers.
+- [ ] **Circular Deps**: No bidirectional module references. (`design-lessons`)
+- [ ] **Magic Values**: Use constants/enums, not hardcoded strings/numbers. (`design-lessons`)
