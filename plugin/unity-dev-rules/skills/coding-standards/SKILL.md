@@ -38,7 +38,7 @@ Strategies for splitting large classes, reducing method complexity, and improvin
 
 ### Code Organization
 - **Namespaces**: Must match folder structure.
-- **Region**: Use `#region` sparingly, primarily for interface implementations or very distinct sections.
+- **Region**: `#region` is required around each major block (Inner Classes, Delegates, Fields, Properties, Constructors, Public Functions, Unity Lifecycle, Normal Functions) per `my-base-rules`.
 - **Attributes**: Place attributes above the target (not inline), except for parameters.
 
 ### Unity Specifics

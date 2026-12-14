@@ -28,16 +28,18 @@
 ## File Structure
 
 ### Standard Class Layout
-Order members in this sequence:
+Order members in this sequence, each major block wrapped in `#region` (authoritative: `.cursor/rules/my-base-rules.mdc`; field-level ordering such as `[SerializeField]` vs `const` follows that file):
 
-1. **Constants**: `const`, `static readonly`
-2. **Serialized Fields**: `[SerializeField] private type _name`
-3. **Public Properties**: `public type Name { get; private set; }`
-4. **Private Fields**: `private type _name`
-5. **Public Methods**: Core functionality exposed to other classes
-6. **Unity Lifecycle**: `Awake`, `Start`, `OnEnable`, `OnDisable`, `Update`, `OnDestroy`
-7. **Private Methods**: Internal implementation details
-8. **Event Handlers**: Methods typically subscribed to events
+1. **Inner Classes**
+2. **Delegates**
+3. **Fields**
+4. **Properties**
+5. **Constructors**
+6. **Public Functions**
+7. **Unity Lifecycle**: `Awake` -> `OnEnable` -> `Start`, then `Update`, `OnDisable`, `OnDestroy`
+8. **Normal/Private Functions**: includes event handlers
+
+The example below illustrates grouping only; apply the order above.
 
 ```csharp
 public class PlayerHealth : MonoBehaviour

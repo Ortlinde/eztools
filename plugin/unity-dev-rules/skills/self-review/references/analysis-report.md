@@ -5,7 +5,7 @@ Choose the template that matches your review result.
 ## Template 1: Pass (Low Risk)
 
 ```markdown
-## Self-Review Report
+## Self-Analysis Report
 
 ### Modification Summary
 - **Scope**: [N] files, [M] lines
@@ -28,7 +28,7 @@ Choose the template that matches your review result.
 ## Template 2: Proceed with Warning (Medium Risk)
 
 ```markdown
-## Self-Review Report
+## Self-Analysis Report
 
 ### Modification Summary
 - **Scope**: [N] files, [M] lines
@@ -52,7 +52,7 @@ Choose the template that matches your review result.
 ## Template 3: STOP (High Risk)
 
 ```markdown
-## Self-Review Report
+## Self-Analysis Report
 
 ### Modification Summary
 - **Scope**: [N] files, [M] lines

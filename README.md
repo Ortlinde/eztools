@@ -14,7 +14,9 @@ Cross-agent collaboration journal for multi-AI workflows. Provides continuity wh
 
 ### [unity-dev-rules](plugin/unity-dev-rules)
 
-Unity coding standards, self-review checklist, deliberate-development workflow, and ShareLogger enforcement. Installs skills and commands to `~/.claude/` on session start.
+Unity coding skills (coding-standards, self-review, deliberate-development, sharelogger-usage) plus entry skills `/init-machine`, `/init-project`, `/pull-rules`, `/push-rules` for syncing the my-cursor-rules repo. No longer copies files into `~/.claude` on session start.
+
+Upgrading from 1.x: run `/init-machine` once; legacy copies are moved to `~/.claude/.legacy-backup`.
 
 ## Install
 
