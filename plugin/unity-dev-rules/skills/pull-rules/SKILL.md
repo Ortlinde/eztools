@@ -1,11 +1,13 @@
 ---
 name: pull-rules
-description: Pull the latest rules and postmortem seed from the my-cursor-rules repo into the current project.
+description: "Pull the latest rules and postmortem seed from the my-cursor-rules repo into the current project. Claude Code only."
 disable-model-invocation: true
 shell: powershell
 ---
 
 # 拉取規則
+
+本 skill 只能在 Claude Code 執行（需要 Claude Code 提供的 plugin 根目錄變數）；在其他工具中，請告知使用者改從 Claude Code 執行。
 
 用 PowerShell 工具執行：
 

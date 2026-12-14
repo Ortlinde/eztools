@@ -1,11 +1,13 @@
 ---
 name: init-project
-description: Initialize the current project: pull rules and postmortem seed from my-cursor-rules, create CLAUDE.md template, update git exclude.
+description: "Initialize the current project: pull rules and postmortem seed from my-cursor-rules, create CLAUDE.md template, update git exclude. Claude Code only."
 disable-model-invocation: true
 shell: powershell
 ---
 
 # 初始化專案
+
+本 skill 只能在 Claude Code 執行（需要 Claude Code 提供的 plugin 根目錄變數）；在其他工具中，請告知使用者改從 Claude Code 執行。
 
 先問使用者一次：「這是團隊 repo 還是個人 repo？」
 

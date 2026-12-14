@@ -8,12 +8,12 @@ Install: `/plugin install unity-dev-rules@ortlinde-tools`
 
 | Skill | Purpose |
 |-------|---------|
-| `/init-machine` | One-time machine setup: global `CLAUDE.md` stub, rules, agents, shared skills mirror, legacy cleanup. |
+| `/init-machine` | One-time machine setup: global `CLAUDE.md` stub, rules, agents, legacy cleanup (including moving old `~/.agents/skills` mirror copies to the legacy backup). |
 | `/init-project` | Pull rules + postmortem seed into the current project and create the `CLAUDE.md` / `CLAUDE.local.md` template. |
 | `/pull-rules` | Pull the latest rules into the current project (never overwrites local postmortem). |
 | `/push-rules` | Push project rules and postmortem categories back to the rules repo. |
 
-All four run `scripts/sync-rules.ps1` (Windows PowerShell 5.1). The rules repo location comes from `-SyncDir`, `$env:RULES_SYNC_DIR`, or `syncDir:` in `~/.claude/MEMORY.md`.
+The four entry skills run only in Claude Code (they need `${CLAUDE_PLUGIN_ROOT}`; Cursor does not substitute it). All four run `scripts/sync-rules.ps1` (Windows PowerShell 5.1). The rules repo location comes from `-SyncDir`, `$env:RULES_SYNC_DIR`, or `syncDir:` in `~/.claude/MEMORY.md`.
 
 Sync behavior:
 
@@ -33,7 +33,15 @@ Known limitation (phase 2): files removed upstream in the rules repo are not pru
 | `self-review` | Risk & compliance checklist plus Self-Analysis Report templates. Trigger after code modifications >50 lines or refactoring. |
 | `sharelogger-usage` | Replaces Debug.Log / Console.WriteLine with ShareLogger.Instance calls. Trigger whenever logging code is added or modified. |
 
-## Upgrading from 1.x
+## Cursor / Codex
+
+Cursor imports the plugin's knowledge skills directly from the Claude Code plugin cache; nothing is mirrored to `~/.agents/skills`. Codex is not supported for these skills.
+
+## Upgrading
+
+On upgrade to 2.0.1, `/init-machine` moves copies previously mirrored into `~/.agents/skills` (dirs containing `.managed-by-my-cursor-rules`) to `~/.claude/.legacy-backup/<timestamp>/agents-skills/`. Unmarked dirs are never touched.
+
+### From 1.x
 
 Run `/init-machine` once. Old copies in `~/.claude/skills` and `~/.claude/commands` (`pullRules`, `pushRules`, `syncSkills`) are moved to `~/.claude/.legacy-backup/<timestamp>/`. The `/pullRules`, `/pushRules`, `/syncSkills` commands are removed; use the new entry skills instead.
 

@@ -15,7 +15,6 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'sync-rules.lib.ps1')
 . (Join-Path $PSScriptRoot 'sync-rules.state.ps1')
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$EntrySkills = @('init-machine', 'init-project', 'pull-rules', 'push-rules')
 $ExitCode = 0
 
 function Install-Stub {
@@ -57,14 +56,10 @@ function Install-Agents {
     }
 }
 
-function Sync-Skills([string]$BackupRoot) {
-    $flag = '.managed-by-my-cursor-rules'
-    $skills = Get-ChildItem (Join-Path (Split-Path $PSScriptRoot) 'skills') -Directory | Where-Object { $EntrySkills -notcontains $_.Name }
-    foreach ($s in $skills) {
-        $dst = Join-Path $AgentsSkillsDir $s.Name
-        if ((Test-Path -LiteralPath $dst) -and -not (Test-Path -LiteralPath (Join-Path $dst $flag))) { Move-Safe $dst $BackupRoot "agents-skills\$($s.Name)" }
-        Invoke-Robo $s.FullName $dst @('/MIR', '/XF', $flag)
-        if (-not (Test-Path -LiteralPath (Join-Path $dst $flag))) { Write-Text (Join-Path $dst $flag) 'managed by my-cursor-rules' }
+function Move-MirroredSkills([string]$BackupRoot) {
+    if (-not (Test-Path -LiteralPath $AgentsSkillsDir)) { return }
+    Get-ChildItem -LiteralPath $AgentsSkillsDir -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName '.managed-by-my-cursor-rules') } | ForEach-Object {
+        Move-Safe $_.FullName $BackupRoot "agents-skills\$($_.Name)"
     }
 }
 
@@ -91,7 +86,7 @@ function Invoke-Machine {
     $backup = Join-Path $ClaudeHome ".legacy-backup\$Stamp"
     Install-Rules
     Install-Agents
-    Sync-Skills $backup
+    Move-MirroredSkills $backup
     Move-Legacy $backup
     Set-SyncEnv
     $cache = Join-Path $ClaudeHome 'plugins\cache\ortlinde-tools'

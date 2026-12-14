@@ -16,7 +16,7 @@ Cross-agent collaboration journal for multi-AI workflows. Provides continuity wh
 
 Unity coding skills (coding-standards, self-review, deliberate-development, sharelogger-usage) plus entry skills `/init-machine`, `/init-project`, `/pull-rules`, `/push-rules` for syncing the my-cursor-rules repo. No longer copies files into `~/.claude` on session start.
 
-Upgrading from 1.x: run `/init-machine` once; legacy copies are moved to `~/.claude/.legacy-backup`.
+The four entry skills run only in Claude Code. Cursor imports the knowledge skills directly; Codex is not supported for these skills. Upgrading: run `/init-machine` once; legacy copies (including skills previously mirrored to `~/.agents/skills`) are moved to `~/.claude/.legacy-backup`.
 
 ## Install
 

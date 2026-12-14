@@ -1,11 +1,13 @@
 ---
 name: init-machine
-description: Set up this machine from the my-cursor-rules repo: global CLAUDE.md stub, rules, agents, shared skills, and legacy cleanup.
+description: "Set up this machine from the my-cursor-rules repo: global CLAUDE.md stub, rules, agents, and legacy cleanup. Claude Code only."
 disable-model-invocation: true
 shell: powershell
 ---
 
 # 初始化本機
+
+本 skill 只能在 Claude Code 執行（需要 Claude Code 提供的 plugin 根目錄變數）；在其他工具中，請告知使用者改從 Claude Code 執行。
 
 用 PowerShell 工具執行：
 
