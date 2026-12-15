@@ -1,7 +1,7 @@
 {
   "name": "crlf-tab-formatter",
-  "version": "1.0.0",
-  "description": "Auto-format code files to CRLF line endings and convert 4-space indentation to tabs after every edit.",
+  "version": "2.0.0",
+  "description": "Verify-only check after every edit: blocks when a Unity C#/shader file has LF line endings or space indentation. Never modifies files.",
   "hooks": {
     "PostToolUse": [
       {
@@ -12,7 +12,7 @@
             "command": "bash \"$CLAUDE_PLUGIN_ROOT/hooks/format-crlf-tab.sh\""
           }
         ],
-        "description": "Auto-format: CRLF line endings + 4-space to Tab indentation"
+        "description": "Verify CRLF line endings and tab indentation in Unity C#/shader files"
       }
     ]
   }

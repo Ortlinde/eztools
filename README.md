@@ -6,7 +6,7 @@ A collection of Claude Code plugins.
 
 ### [crlf-tab-formatter](plugin/crlf-tab-formatter)
 
-Auto-formats code files on every edit — converts line endings to CRLF and 4-space indentation to tabs.
+Verify-only hook: after every edit of a Unity C# or shader file, blocks when the file has LF line endings or space indentation (CRLF and tabs are required). Never modifies files.
 
 ### [cowork-journal](plugin/cowork-journal)
 
