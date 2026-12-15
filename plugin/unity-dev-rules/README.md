@@ -10,7 +10,7 @@ Install: `/plugin install unity-dev-rules@ortlinde-tools`
 |-------|---------|
 | `/init-machine` | One-time machine setup: global `CLAUDE.md` stub, rules, agents, legacy cleanup (including moving old `~/.agents/skills` mirror copies to the legacy backup). |
 | `/init-project` | Pull rules + postmortem seed into the current project and create the `CLAUDE.md` / `CLAUDE.local.md` template. |
-| `/pull-rules` | Pull the latest rules into the current project (never overwrites local postmortem). |
+| `/pull-rules` | Pull the latest rules into the current project (rules and postmortem categories use the 3-way sync; other postmortem content is seed-only). |
 | `/push-rules` | Push project rules and postmortem categories back to the rules repo. |
 
 The four entry skills run only in Claude Code (they need `${CLAUDE_PLUGIN_ROOT}`; Cursor does not substitute it). All four run `scripts/sync-rules.ps1` (Windows PowerShell 5.1). The rules repo location comes from `-SyncDir`, `$env:RULES_SYNC_DIR`, or `syncDir:` in `~/.claude/MEMORY.md`.
@@ -19,10 +19,12 @@ Sync behavior:
 
 - Every Pull/Machine run first does `git pull --ff-only` on the rules clone (warns and uses the local clone if that fails). It throws if the clone is mid-rebase/merge or has unmerged files, so conflict markers are never copied.
 - Rules are synced with a hash-based 3-way state stored in `<project>/.cursor/.rules-sync.json` (sha256 of the content last pulled; `.cursor/` is already git-excluded for team repos). `/pull-rules` overwrites a rule only if it was not edited locally; locally edited files are backed up to `.cursor/.rules-backup/<timestamp>/` before being replaced, with a warning (run `/push-rules` before `/pull-rules` next time).
-- `/push-rules` pushes only repo-tracked rules edited since the last pull. If the repo copy also changed, it reports CONFLICT and skips the file (pull, merge the backup, then push). Project-only rules never leak. Unpushed local commits in the rules clone are retried.
+- Postmortem `categories/*.md` use the same 3-way logic as rules (state keys are `postmortem/categories/<file>`). `README.md` and `changelists/` stay seed-only (added if missing, never overwritten); `project-specific/` is never touched.
+- `/push-rules` pushes only repo-tracked rules and category files edited since the last pull. If the repo copy also changed (or there is no baseline), it reports CONFLICT and skips that file; everything else is still committed and pushed, then the script prints a CONFLICT summary and exits with code 3. To resolve: run `/pull-rules` (your version is backed up), merge from the backup, then `/push-rules` again. New files (rules or categories) are not pushed; add them directly in the rules clone. Project-only files never leak. Unpushed local commits in the rules clone are retried.
+- Pruning: `/pull-rules` moves files that were removed from the repo to `.cursor/.legacy-backup/<timestamp>/` when the local copy is unmodified (state entry dropped); locally modified ones are kept with a warning. `/init-machine` moves `~/.claude/rules/*.md` and `~/.claude/agents/*.md` that carry the managed marker but have no source in the repo to `~/.claude/.legacy-backup/<timestamp>/`; unmarked files are never touched. `-Preview` prints these actions and writes nothing; it skips the `git pull`, so it shows the current local clone. Pruning is skipped with a warning when the repo has no sources for that area.
 - A SyncDir path containing whitespace is rejected (the `@import` in the CLAUDE.md stub would break).
 
-Known limitation (phase 2): files removed upstream in the rules repo are not pruned from projects or `~/.claude`. Pull only adds/updates, and never overwrites a locally newer rule (it warns instead).
+Exit codes: 0 ok, 1 error, 2 CLAUDE.md differs (Machine, needs `-Adopt`), 3 push finished with CONFLICT files. Exit 1 (git failure) takes precedence over 3.
 
 ## Knowledge Skills
 
@@ -41,6 +43,10 @@ Cursor imports the plugin's knowledge skills directly from the Claude Code plugi
 ## Upgrading
 
 On upgrade to 2.0.1, `/init-machine` moves copies previously mirrored into `~/.agents/skills` (dirs containing `.managed-by-my-cursor-rules`) to `~/.claude/.legacy-backup/<timestamp>/agents-skills/`. Unmarked dirs are never touched.
+
+### Upgrading to 2.2.0
+
+The first `/pull-rules` after upgrading sets baselines for postmortem categories; categories that differ from the repo are backed up to `.cursor/.rules-backup/<stamp>/` and replaced. Merge back only entries you actually added locally, then `/push-rules`.
 
 ### From 1.x
 

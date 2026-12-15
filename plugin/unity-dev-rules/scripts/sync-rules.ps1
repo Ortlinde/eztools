@@ -14,8 +14,11 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'sync-rules.lib.ps1')
 . (Join-Path $PSScriptRoot 'sync-rules.state.ps1')
+. (Join-Path $PSScriptRoot 'sync-rules.areas.ps1')
+. (Join-Path $PSScriptRoot 'sync-rules.prune.ps1')
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $ExitCode = 0
+$Conflicts = @()
 
 function Install-Stub {
     $p = Join-Path $ClaudeHome 'CLAUDE.md'
@@ -86,6 +89,8 @@ function Invoke-Machine {
     $backup = Join-Path $ClaudeHome ".legacy-backup\$Stamp"
     Install-Rules
     Install-Agents
+    Remove-OrphanManaged 'rules' $backup
+    Remove-OrphanManaged 'agents' $backup
     Move-MirroredSkills $backup
     Move-Legacy $backup
     Set-SyncEnv
@@ -98,7 +103,7 @@ function Invoke-Machine {
 function Invoke-Pull {
     Update-SyncDir
     Sync-RulesDown
-    Invoke-Robo (Join-Path $SyncDir '.cursor\postmortem') (Join-Path $ProjectDir '.cursor\postmortem') @('/E', '/XC', '/XN', '/XO', '/XD', 'project-specific')
+    Invoke-Robo (Join-Path $SyncDir '.cursor\postmortem') (Join-Path $ProjectDir '.cursor\postmortem') @('/E', '/XC', '/XN', '/XO', '/XD', 'project-specific', 'categories')
     $legacy = @('code-reviewer', 'complexity-triage', 'rules-maintainer') | ForEach-Object { ".cursor\agents\$_.md" }
     $agentsMd = Join-Path $ProjectDir 'AGENTS.md'
     if ((Test-Path -LiteralPath $agentsMd) -and (Select-String -LiteralPath $agentsMd -Pattern '<skills_system' -Quiet)) { $legacy += 'AGENTS.md' }
@@ -167,7 +172,7 @@ function Invoke-Push {
     $paths = @('.cursor', 'global', 'templates')
     $state = Read-RuleState
     $pushed = Push-RuleFiles $state
-    Invoke-Robo (Join-Path $ProjectDir '.cursor\postmortem\categories') (Join-Path $SyncDir '.cursor\postmortem\categories') @('/E', '/XO')
+    Write-ConflictSummary
     Invoke-GitStep (@('add', '--') + $paths)
     $work = Test-HasChanges $paths
     if ($work) {

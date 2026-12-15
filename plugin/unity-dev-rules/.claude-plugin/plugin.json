@@ -1,5 +1,5 @@
 {
   "name": "unity-dev-rules",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Unity coding skills (coding-standards, design-lessons, self-review, deliberate-development, sharelogger-usage) plus /init-machine, /init-project, /pull-rules, /push-rules entry skills for syncing the my-cursor-rules repo. No longer copies files into ~/.claude on session start."
 }
