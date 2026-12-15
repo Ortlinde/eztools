@@ -1,42 +1,12 @@
 # Risk & Compliance Checklist
 
-## Part 1: Coding Style (from `my-base-rules.mdc`)
+The full checklist is maintained in the `code-reviewer` agent (Step 2). This file only maps each area to its source so the two never diverge.
 
-### Environment & Structure
-- [ ] **CRLF**: All files end with CRLF (\r\n).
-- [ ] **ASCII Only**: No graphical characters/emoji in code/comments.
-- [ ] **One Class**: One public class per file.
-- [ ] **One Concept**: Single responsibility per class.
-- [ ] **One Behavior**: Single responsibility per method.
-- [ ] **Length Limits**: File ≤ 200 lines, Method ≤ 20 lines, Params ≤ 3.
+| Area | Source |
+|------|--------|
+| Encoding, line endings, ASCII, one concept/behavior, SOLID, DRY, scope, size limits | `my-base-rules` rule file (size table is the only place numbers live) |
+| One public class per file, member ordering, `#region`, `_camelCase` private fields, lifecycle order | `my-csharp-rules` rule file |
+| Null checks, lifecycle order, coroutine cleanup, event unsubscribe, disposal order, ScriptableObject shared state, Editor risks, collection modification, async, closures | postmortem patterns (`postmortem-patterns` rule file and `.cursor/postmortem/categories/`) |
+| Performance, Boxing, Circular dependencies, Magic values | `design-lessons` skill; Warning-level, not counted toward STOP |
 
-### Principles
-- [ ] **SOLID**: Adheres to all 5 principles.
-- [ ] **DRY**: No logic duplicated >3 times.
-- [ ] **Scope**: Modifications strictly within authorized scope.
-
-## Part 2: Risk Avoidance (from `postmortem-patterns.mdc`; items marked `design-lessons` come from that skill)
-
-### Unity Specifics
-- [ ] **Null Checks**: `GetComponent` results are checked.
-- [ ] **Lifecycle**: `Awake`/`Start`/`OnEnable` order respected.
-- [ ] **Coroutines**: Every `StartCoroutine` has cleanup (`StopCoroutine`).
-- [ ] **Events**: Every `+=` has corresponding `-=` in `OnDestroy`/`OnDisable`.
-- [ ] **Disposal**: Disposal order is reverse of initialization.
-- [ ] **ScriptableObjects**: No runtime modification of shared assets (use instances).
-- [ ] **Performance**: No `GameObject.Find` or `GetComponent` in `Update`. (`design-lessons`)
-
-### Unity Editor
-- [ ] **Scene State**: Check `isLoaded` before accessing scene objects in Editor Windows.
-- [ ] **Stale References**: Clear cached objects on scene change.
-- [ ] **SetDirty**: Call `EditorUtility.SetDirty` when modifying assets.
-
-### C# General
-- [ ] **Collections**: No modification during iteration.
-- [ ] **Async**: No `async void` (except events). Use `async Task`.
-- [ ] **Closures**: Loop variables captured correctly.
-- [ ] **Boxing**: Avoid frequent boxing in hot paths. (`design-lessons`)
-
-### Architecture
-- [ ] **Circular Deps**: No bidirectional module references. (`design-lessons`)
-- [ ] **Magic Values**: Use constants/enums, not hardcoded strings/numbers. (`design-lessons`)
+Event unsubscribe: unsubscribe in the matching `OnDisable` (if subscribed in `OnEnable`) or `OnDestroy` (if subscribed in `Awake`/`Start`).

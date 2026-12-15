@@ -3,11 +3,11 @@
 ## When to Refactor
 Refactoring is not a separate phase; it should be part of the daily development cycle (Red-Green-Refactor).
 
-**Triggers from Rules:**
-- 🔴 **File > 200 lines**: Sign of too many responsibilities.
-- 🔴 **Method > 20 lines**: Sign of mixed abstraction levels.
-- 🔴 **Parameters > 3**: Sign of missing data structure.
-- 🔴 **Duplicated Code**: Logic appearing in 3+ places.
+**Triggers from Rules:** refactor when a file, method, parameter list, duplication, or if/else chain reaches the Warning or Blocking tier of the size table in `my-base-rules` (the only place the numbers live):
+- **File length**: sign of too many responsibilities.
+- **Method length**: sign of mixed abstraction levels.
+- **Parameter count**: sign of missing data structure.
+- **Duplicated code**: the same logic in several places.
 
 ## Strategies
 

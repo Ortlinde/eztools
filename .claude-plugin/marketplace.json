@@ -20,7 +20,7 @@
     {
       "name": "unity-dev-rules",
       "description": "Unity coding skills (incl. design-lessons) plus /init-machine, /init-project, /pull-rules, /push-rules entry skills for syncing the my-cursor-rules repo. No longer copies files into ~/.claude.",
-      "version": "2.2.1",
+      "version": "2.3.0",
       "source": "./plugin/unity-dev-rules"
     }
   ]

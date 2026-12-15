@@ -5,7 +5,7 @@ description: "Style and design lessons learned from real issues in Unity/C# code
 
 # Design Lessons
 
-Style and design lessons distilled from real issues. These are not bug or safety patterns: those live in the postmortem database. Hard rules live in the `coding-standards` skill. Each entry is one guideline plus the reason behind it.
+Style and design lessons distilled from real issues. These are not bug or safety patterns: those live in the postmortem database. Hard rules live in the `my-base-rules` / `my-csharp-rules` rule files. Each entry is one guideline plus the reason behind it.
 
 ## Naming & Constants
 

@@ -5,7 +5,7 @@ description: "Detailed coding standards, style guides, and architectural pattern
 
 # Coding Standards
 
-This skill provides comprehensive guidelines for Unity development, including style guides, architectural patterns, and refactoring strategies. It supplements the strict rules defined in `.cursor/rules/my-base-rules.mdc`.
+This skill provides comprehensive guidelines for Unity development, including style guides, architectural patterns, and refactoring strategies. It supplements the hard rules and size limits defined in the rule files `my-base-rules` (general, including the size table) and `my-csharp-rules` (C# member ordering, `#region`, naming); those files are authoritative.
 
 ## When to Use
 
@@ -38,7 +38,7 @@ Strategies for splitting large classes, reducing method complexity, and improvin
 
 ### Code Organization
 - **Namespaces**: Must match folder structure.
-- **Region**: `#region` is required around each major block (Inner Classes, Delegates, Fields, Properties, Constructors, Public Functions, Unity Lifecycle, Normal Functions) per `my-base-rules`.
+- **Region and member ordering**: see `my-csharp-rules` (each major block in `#region`, last block named `Private Functions`).
 - **Attributes**: Place attributes above the target (not inline), except for parameters.
 
 ### Unity Specifics

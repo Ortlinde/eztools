@@ -33,7 +33,7 @@ Exit codes: 0 ok, 1 error, 2 CLAUDE.md differs (Machine, needs `-Adopt`), 3 push
 | `coding-standards` | Unity naming conventions, file structure, SOLID principles, and formatting rules. Invoke before writing or reviewing any code. |
 | `design-lessons` | Style and design lessons learned from real issues (naming, responsibility placement, validation, logging, refactoring, testing, diagnosis, performance). Complements `coding-standards`. |
 | `deliberate-development` | Three-phase protocol (Understand -> Design -> Implement) for new features and architectural changes. |
-| `self-review` | Risk & compliance checklist plus Self-Analysis Report templates. Trigger after code modifications >50 lines or refactoring. |
+| `self-review` | Pointer to the review checklist and Self-Analysis Report templates. Thin wrapper that runs the `code-reviewer` agent. Trigger after code modifications over 50 lines or refactoring. |
 | `sharelogger-usage` | Replaces Debug.Log / Console.WriteLine with ShareLogger.Instance calls. Trigger whenever logging code is added or modified. |
 
 ## Cursor / Codex
@@ -43,6 +43,10 @@ Cursor imports the plugin's knowledge skills directly from the Claude Code plugi
 ## Upgrading
 
 On upgrade to 2.0.1, `/init-machine` moves copies previously mirrored into `~/.agents/skills` (dirs containing `.managed-by-my-cursor-rules`) to `~/.claude/.legacy-backup/<timestamp>/agents-skills/`. Unmarked dirs are never touched.
+
+### 2.3.0
+
+Skills now point to the `my-base-rules` / `my-csharp-rules` rule files for hard rules and size numbers instead of restating them. `self-review` is a thin wrapper around the `code-reviewer` agent (same exemptions, Warning-level design-lessons items excluded from the STOP count). Member-ordering examples use `[SerializeField]` first, `#region` blocks, `Private Functions`, and `_camelCase` private fields. Files are always UTF-8 without BOM.
 
 ### 2.2.1
 

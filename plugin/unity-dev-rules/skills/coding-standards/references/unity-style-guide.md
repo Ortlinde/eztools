@@ -28,43 +28,39 @@
 ## File Structure
 
 ### Standard Class Layout
-Order members in this sequence, each major block wrapped in `#region` (authoritative: `.cursor/rules/my-base-rules.mdc`; field-level ordering such as `[SerializeField]` vs `const` follows that file):
-
-1. **Inner Classes**
-2. **Delegates**
-3. **Fields**
-4. **Properties**
-5. **Constructors**
-6. **Public Functions**
-7. **Unity Lifecycle**: `Awake` -> `OnEnable` -> `Start`, then `Update`, `OnDisable`, `OnDestroy`
-8. **Normal/Private Functions**: includes event handlers
-
-The example below illustrates grouping only; apply the order above.
+Member order, `#region` blocks, and field ordering are defined in `my-csharp-rules` (authoritative). The example below illustrates that layout.
 
 ```csharp
 public class PlayerHealth : MonoBehaviour
 {
-    // 1. Constants
-    private const float MAX_HP = 100f;
+    #region Delegates
+    public event System.Action OnDied;
+    #endregion
 
-    // 2. Serialized Fields
+    #region Fields
+
     [SerializeField] private float _regenRate = 5f;
     [SerializeField] private Image _healthBar;
 
-    // 3. Public Properties
-    public float CurrentHealth { get; private set; }
-    public bool IsDead => CurrentHealth <= 0;
+    private const float MAX_HP = 100f;
 
-    // 4. Private Fields
     private float _lastDamageTime;
 
-    // 5. Public Methods
+    #endregion
+
+    #region Properties
+    public float CurrentHealth { get; private set; }
+    public bool IsDead => CurrentHealth <= 0;
+    #endregion
+
+    #region Public Functions
     public void TakeDamage(float amount)
     {
         // ...
     }
+    #endregion
 
-    // 6. Unity Lifecycle
+    #region Unity Lifecycle
     private void Awake()
     {
         CurrentHealth = MAX_HP;
@@ -74,12 +70,14 @@ public class PlayerHealth : MonoBehaviour
     {
         RegenerateHealth();
     }
+    #endregion
 
-    // 7. Private Methods
+    #region Private Functions
     private void RegenerateHealth()
     {
         // ...
     }
+    #endregion
 }
 ```
 
@@ -88,7 +86,7 @@ public class PlayerHealth : MonoBehaviour
 - **Braces**: Always on new lines (Allman style).
 - **Indentation**: Use Tabs (width: 4). Do NOT use spaces.
 - **Line Endings**: CRLF (Windows format).
-- **Encoding**: UTF-8 without BOM (or ASCII).
+- **Encoding**: UTF-8 without BOM, always; remove an existing BOM when editing a file.
 
 ### Serialization
 - **Avoid Public Fields**: Do not use `public` fields just to show them in Inspector.

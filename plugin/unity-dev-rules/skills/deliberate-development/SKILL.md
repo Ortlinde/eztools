@@ -160,4 +160,4 @@ Shall I proceed to Phase 2 with the model injection approach?
 
 - This skill prioritizes **alignment over speed**
 - If user explicitly says "just implement it", phases can be condensed but not skipped
-- For trivial changes (<10 lines, no new abstractions), this skill does not apply
+- This skill does not apply to a change that is clearly scoped: a single-file edit with no unclear scope and no architectural impact (the opposite of the complexity-triage definition of non-trivial: unclear scope, multiple files, or architectural change). This is a different concept from the code-review exemption.
