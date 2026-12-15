@@ -1,9 +1,12 @@
 ---
 name: sharelogger-usage
-description: Enforce using ShareLogger for logging in Unity code. Use when the user asks to print to console, add logs, or when code includes Debug.Log, print(), or Console.WriteLine. Replace those with ShareLogger.Instance.FuncInfo/Warn/Error and add using WT.Foundation.Loggers.
+paths: "**/*.cs"
+description: Enforce using ShareLogger for logging in Unity code. Use when the user asks to print to console, add logs, or when code includes Debug.Log, print(), or Console.WriteLine. Replace those with ShareLogger.Instance.FuncInfo/Warn/Error and add using WT.Foundation.Loggers. If the project's CLAUDE.md or a project skill specifies a different logger, follow the project instead.
 ---
 
 # ShareLogger Usage
+
+If the project's CLAUDE.md or a project skill specifies a different logger, follow the project instead.
 
 ## Quick Start
 

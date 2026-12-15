@@ -44,6 +44,10 @@ Cursor imports the plugin's knowledge skills directly from the Claude Code plugi
 
 On upgrade to 2.0.1, `/init-machine` moves copies previously mirrored into `~/.agents/skills` (dirs containing `.managed-by-my-cursor-rules`) to `~/.claude/.legacy-backup/<timestamp>/agents-skills/`. Unmarked dirs are never touched.
 
+### 2.2.1
+
+`sharelogger-usage` now applies only to `.cs` files and defers to the project's CLAUDE.md or project skill when it specifies a different logger.
+
 ### Upgrading to 2.2.0
 
 The first `/pull-rules` after upgrading sets baselines for postmortem categories; categories that differ from the repo are backed up to `.cursor/.rules-backup/<stamp>/` and replaced. Merge back only entries you actually added locally, then `/push-rules`.
