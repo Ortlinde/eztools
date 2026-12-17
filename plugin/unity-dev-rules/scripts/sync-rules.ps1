@@ -7,6 +7,7 @@ param(
     [string]$AgentsSkillsDir = "$HOME\.agents\skills",
     [string]$ProjectName,
     [switch]$Personal,
+    [ValidateSet('git', 'p4', 'svn', 'none')][string]$Vcs,
     [switch]$RemoveLegacy,
     [switch]$Adopt,
     [switch]$Preview
@@ -16,6 +17,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'sync-rules.state.ps1')
 . (Join-Path $PSScriptRoot 'sync-rules.areas.ps1')
 . (Join-Path $PSScriptRoot 'sync-rules.prune.ps1')
+. (Join-Path $PSScriptRoot 'sync-rules.vcs.ps1')
 $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $ExitCode = 0
 $Conflicts = @()
@@ -133,7 +135,7 @@ function Invoke-Init {
     if ($Personal) { $target = Join-Path $ProjectDir 'CLAUDE.md' }
     $tmpl = Join-Path $SyncDir 'templates\CLAUDE.project.md.tmpl'
     if (Test-Path -LiteralPath $target) { Write-Host "skip (exists): $target" }
-    elseif (Test-Path -LiteralPath $tmpl) { Write-Text $target (([IO.File]::ReadAllText($tmpl, $Utf8)).Replace('<Project_Name>', $name)) }
+    elseif (Test-Path -LiteralPath $tmpl) { Write-Text $target (Expand-Template ([IO.File]::ReadAllText($tmpl, $Utf8)) $name) }
     else { Write-Warning "template missing: $tmpl" }
     if (-not $Personal) { Add-GitExclude }
 }

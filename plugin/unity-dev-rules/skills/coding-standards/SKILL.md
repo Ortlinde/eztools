@@ -37,11 +37,11 @@ Strategies for splitting large classes, reducing method complexity, and improvin
 - **Interfaces**: `IInterfaceName`
 
 ### Code Organization
-- **Namespaces**: Must match folder structure.
+- **Namespaces**: Follow the project's existing convention: use the namespace of the folder's or neighbouring files; do not rename existing namespaces to match folders.
 - **Region and member ordering**: see `my-csharp-rules` (each major block in `#region`, last block named `Private Functions`).
 - **Attributes**: Place attributes above the target (not inline), except for parameters.
 
 ### Unity Specifics
 - **Serialization**: Prefer `[SerializeField] private` over `public` for inspector variables.
-- **Performance**: Cache `GetComponent`, `Camera.main`, and other expensive calls.
+- **Performance**: Cache `GetComponent` and other expensive calls.
 - **Coroutines**: Always manage lifecycle (StopCoroutine on disable/destroy).

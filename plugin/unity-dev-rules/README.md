@@ -44,6 +44,10 @@ Cursor imports the plugin's knowledge skills directly from the Claude Code plugi
 
 On upgrade to 2.0.1, `/init-machine` moves copies previously mirrored into `~/.agents/skills` (dirs containing `.managed-by-my-cursor-rules`) to `~/.claude/.legacy-backup/<timestamp>/agents-skills/`. Unmarked dirs are never touched.
 
+### 2.4.0
+
+`/init-project` now fills `Ownership` (`team` or `personal`, from the team/personal answer) and `Version control` (`git`, `p4`, `svn`, `none`) into the generated CLAUDE.md. The new `-Vcs` parameter sets it; without it, a `.git` folder means `git`, otherwise the value stays `unknown` and Init says so. `coding-standards` now uses PascalCase for constants and `static readonly` fields, follows the project's existing namespace convention, keeps attributes on their own line, applies the minimal-viable rule to branching, and splits singleton guidance by ownership (team: existing `.Instance` managers are accepted; personal: dependency inversion). Refactoring is done only on request or within the change's scope, and the `Camera.main` caching advice is removed. Reference examples now use tabs, Allman braces, access modifiers, and `#region` blocks.
+
 ### 2.3.0
 
 Skills now point to the `my-base-rules` / `my-csharp-rules` rule files for hard rules and size numbers instead of restating them. `self-review` is a thin wrapper around the `code-reviewer` agent (same exemptions, Warning-level design-lessons items excluded from the STOP count). Member-ordering examples use `[SerializeField]` first, `#region` blocks, `Private Functions`, and `_camelCase` private fields. Files are always UTF-8 without BOM.

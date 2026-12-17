@@ -9,13 +9,13 @@
 | Methods | PascalCase | `CalculateDamage` |
 | Properties | PascalCase | `Health` |
 | Public Fields | PascalCase | `MaxSpeed` |
-| Private/Internal Fields | _camelCase | `_currentHealth` |
+| Protected/Private/Internal Fields | _camelCase | `_currentHealth` |
 | Parameters | camelCase | `targetPosition` |
 | Local Variables | camelCase | `distance` |
 | Interfaces | IPascalCase | `IDamageable` |
 | Enums | PascalCase | `WeaponType` |
-| Constants | UPPER_CASE | `MAX_PLAYERS` |
-| Static Readonly | UPPER_CASE | `DEFAULT_CONFIG` |
+| Constants | PascalCase | `MaxPlayers` |
+| Static Readonly | PascalCase | `DefaultConfig` |
 | Events | PascalCase | `OnPlayerDied` |
 
 ### Unity Specifics
@@ -33,51 +33,56 @@ Member order, `#region` blocks, and field ordering are defined in `my-csharp-rul
 ```csharp
 public class PlayerHealth : MonoBehaviour
 {
-    #region Delegates
-    public event System.Action OnDied;
-    #endregion
+	#region Delegates
+	public event System.Action OnDied;
+	#endregion
 
-    #region Fields
+	#region Fields
 
-    [SerializeField] private float _regenRate = 5f;
-    [SerializeField] private Image _healthBar;
+	[SerializeField]
+	private float _regenRate = 5f;
+	[SerializeField]
+	private Image _healthBar;
 
-    private const float MAX_HP = 100f;
+	private const float MaxHp = 100f;
 
-    private float _lastDamageTime;
+	#endregion
 
-    #endregion
+	#region Properties
+	public float CurrentHealth { get; private set; }
+	public bool IsDead => CurrentHealth <= 0;
+	#endregion
 
-    #region Properties
-    public float CurrentHealth { get; private set; }
-    public bool IsDead => CurrentHealth <= 0;
-    #endregion
+	#region Public Functions
+	public void TakeDamage(float amount)
+	{
+		CurrentHealth -= amount;
+		if (IsDead)
+		{
+			OnDied?.Invoke();
+		}
+	}
+	#endregion
 
-    #region Public Functions
-    public void TakeDamage(float amount)
-    {
-        // ...
-    }
-    #endregion
+	#region Unity Lifecycle
+	private void Awake()
+	{
+		CurrentHealth = MaxHp;
+	}
 
-    #region Unity Lifecycle
-    private void Awake()
-    {
-        CurrentHealth = MAX_HP;
-    }
+	private void Update()
+	{
+		RegenerateHealth();
+	}
+	#endregion
 
-    private void Update()
-    {
-        RegenerateHealth();
-    }
-    #endregion
-
-    #region Private Functions
-    private void RegenerateHealth()
-    {
-        // ...
-    }
-    #endregion
+	#region Private Functions
+	private void RegenerateHealth()
+	{
+		CurrentHealth = Mathf.Min(CurrentHealth + _regenRate * Time.deltaTime, MaxHp);
+		_healthBar.fillAmount = CurrentHealth / MaxHp;
+	}
+	#endregion
 }
 ```
 
@@ -94,27 +99,14 @@ public class PlayerHealth : MonoBehaviour
 
 ```csharp
 // ❌ Bad
-public float speed = 10f;
+public float Speed = 10f;
 
 // ✅ Good
-[SerializeField] private float _speed = 10f;
+[SerializeField]
+private float _speed = 10f;
 ```
 
 ## Comments & Documentation
 
-- **Summary**: Use XML summary `///` for all public members and classes.
 - **Inline**: Use `//` for explanations of complex logic (why, not what).
 - **No Emoji**: Strictly forbidden in comments and code.
-
-```csharp
-/// <summary>
-/// Calculates the final damage after applying armor reduction.
-/// </summary>
-/// <param name="rawDamage">The initial damage amount.</param>
-/// <returns>The final damage value.</returns>
-public float CalculateDamage(float rawDamage)
-{
-    // Apply log reduction curve
-    return Mathf.Log(rawDamage) * _armorFactor; 
-}
-```

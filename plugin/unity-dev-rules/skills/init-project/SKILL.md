@@ -11,7 +11,9 @@ shell: powershell
 
 先問使用者一次：「這是團隊 repo 還是個人 repo？」
 
-用 PowerShell 工具執行（個人 repo 時在最後加上 `-Personal`）：
+接著檢查專案目錄是否有 `.git`；若沒有，再問使用者一次：「這個專案使用哪種版本控制？(p4 / svn / none)」，並把答案以 `-Vcs <答案>` 傳入。若有 `.git`，不需詢問（腳本會自動設為 git）。
+
+用 PowerShell 工具執行（個人 repo 時加上 `-Personal`；有詢問版本控制時加上 `-Vcs`）：
 
 ```
 powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/scripts/sync-rules.ps1" -Mode Init -ProjectDir "<current working directory>"

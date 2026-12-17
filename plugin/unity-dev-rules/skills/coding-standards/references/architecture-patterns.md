@@ -19,53 +19,69 @@ Split into dedicated components:
 Classes should be open for extension but closed for modification.
 
 **❌ Violation:**
-Using a switch statement to handle different weapon types inside a `Weapon` class. Adding a new weapon requires changing the class.
+The same weapon-type switch is repeated in `Fire`, `Reload`, and `GetAmmoText` of a `Weapon` class, and new weapon types are expected. Adding a Laser weapon means editing every one of those switches.
 
 ```csharp
 public void Fire()
 {
-    switch (_type)
-    {
-        case WeaponType.Gun: FireGun(); break;
-        case WeaponType.Bow: FireBow(); break;
-        // Need to modify this file to add Laser
-    }
+	switch (_type)
+	{
+		case WeaponType.Gun:
+			FireGun();
+			break;
+		case WeaponType.Bow:
+			FireBow();
+			break;
+	}
+}
+
+public void Reload()
+{
+	switch (_type)
+	{
+		case WeaponType.Gun:
+			ReloadGun();
+			break;
+		case WeaponType.Bow:
+			NockArrow();
+			break;
+	}
 }
 ```
 
 **✅ Solution:**
-Use Polymorphism or Strategy Pattern.
+Use Polymorphism or Strategy Pattern. A new weapon is a new class; existing code stays untouched.
 
 ```csharp
 public abstract class WeaponStrategy : ScriptableObject
 {
-    public abstract void Fire(Transform origin);
+	#region Public Functions
+	public abstract void Fire(Transform origin);
+	public abstract void Reload();
+	#endregion
 }
-
-// Extension: Create new class "LaserStrategy", no need to touch existing code.
 ```
+
+A single switch with no expected new variants is not a violation; see "Replacing Complex If/Else Chains".
 
 ### Dependency Inversion Principle (DIP)
-High-level modules should not depend on low-level modules. Both should depend on abstractions.
+High-level modules should not depend on low-level modules. Both should depend on abstractions. How strictly to apply it depends on the project's ownership; see "Singleton and Dependency Rules".
 
-**❌ Violation:**
-`Player` class directly references `InventoryManager` singleton.
-
-```csharp
-void Start() {
-    InventoryManager.Instance.AddItem(this); // Tight coupling
-}
-```
-
-**✅ Solution:**
-Use Dependency Injection (via Constructor, Init method, or Zenject/VContainer) or Interfaces.
+**Personal projects:** inject the abstraction instead of reaching for a singleton.
 
 ```csharp
-private IInventorySystem _inventory;
-
-public void Initialize(IInventorySystem inventory)
+public class Player : MonoBehaviour
 {
-    _inventory = inventory;
+	#region Fields
+	private IInventorySystem _inventory;
+	#endregion
+
+	#region Public Functions
+	public void Init(IInventorySystem inventory)
+	{
+		_inventory = inventory;
+	}
+	#endregion
 }
 ```
 
@@ -73,84 +89,134 @@ public void Initialize(IInventorySystem inventory)
 
 ## Replacing Complex If/Else Chains
 
-When you see a long chain of `if/else` or `switch` statements checking for types or states, consider these patterns:
+Apply the minimal-viable principle. A plain `if` or `switch` is fine when no extension is expected, for example at the end of a call chain or inside a factory itself. Replace a conditional with polymorphism or a strategy only when new variants are expected, or when the same branching repeats in several places. Branch-count thresholds and the factory / terminal-dispatch exclusion are in the Size Limits table notes of `my-base-rules`.
 
 ### 1. Strategy Pattern
 Encapsulate algorithms into separate classes.
 
-**Scenario**: Different enemy movement behaviors.
+**Scenario**: Different enemy movement behaviors that are selected at runtime and expected to grow.
 
 ```csharp
 public interface IMovementStrategy
 {
-    Vector3 CalculateMove(Vector3 currentPos, Vector3 targetPos);
+	Vector3 CalculateMove(Vector3 currentPos, Vector3 targetPos);
 }
 
-public class FlyMovement : IMovementStrategy { ... }
-public class WalkMovement : IMovementStrategy { ... }
+public class FlyMovement : IMovementStrategy
+{
+	#region Public Functions
+	public Vector3 CalculateMove(Vector3 currentPos, Vector3 targetPos)
+	{
+		return Vector3.MoveTowards(currentPos, targetPos, 1f);
+	}
+	#endregion
+}
+
+public class WalkMovement : IMovementStrategy
+{
+	#region Public Functions
+	public Vector3 CalculateMove(Vector3 currentPos, Vector3 targetPos)
+	{
+		targetPos.y = currentPos.y;
+		return Vector3.MoveTowards(currentPos, targetPos, 1f);
+	}
+	#endregion
+}
 
 public class Enemy : MonoBehaviour
 {
-    private IMovementStrategy _movement;
-    
-    public void SetStrategy(IMovementStrategy strategy) => _movement = strategy;
-    
-    void Update()
-    {
-        transform.position = _movement.CalculateMove(transform.position, _target);
-    }
+	#region Fields
+	private IMovementStrategy _movement;
+	private Vector3 _target;
+	#endregion
+
+	#region Public Functions
+	public void SetStrategy(IMovementStrategy strategy)
+	{
+		_movement = strategy;
+	}
+	#endregion
+
+	#region Unity Lifecycle
+	private void Update()
+	{
+		transform.position = _movement.CalculateMove(transform.position, _target);
+	}
+	#endregion
 }
 ```
 
 ### 2. Factory Pattern
-Centralize object creation logic.
+Centralize object creation logic. The lookup or branching that selects the product belongs inside the factory and does not need further abstraction.
 
 **Scenario**: Spawning different power-ups based on ID.
 
 ```csharp
 public class PowerUpFactory
 {
-    private Dictionary<string, PowerUp> _prefabs;
+	#region Fields
+	private Dictionary<string, PowerUp> _prefabs;
+	#endregion
 
-    public PowerUp Create(string id)
-    {
-        if (_prefabs.TryGetValue(id, out var prefab))
-        {
-            return Object.Instantiate(prefab);
-        }
-        throw new ArgumentException($"Unknown PowerUp: {id}");
-    }
+	#region Public Functions
+	public PowerUp Create(string id)
+	{
+		if (_prefabs.TryGetValue(id, out var prefab))
+		{
+			return Object.Instantiate(prefab);
+		}
+
+		throw new ArgumentException($"Unknown PowerUp: {id}");
+	}
+	#endregion
 }
 ```
 
 ### 3. State Pattern
 Encapsulate state-specific behavior.
 
-**Scenario**: Character states (Idle, Run, Jump, Attack).
+**Scenario**: Character states (Idle, Run, Jump, Attack) where the same state chain is repeated in `Update`, `OnHit`, and `Animate`, and new states keep being added.
 
-**❌ Bad**:
+**❌ Bad**: the chain below is copied into each of the three methods.
 ```csharp
-if (state == "Idle") { ... }
-else if (state == "Run") { ... }
+if (state == "Idle")
+{
+	PlayIdle();
+}
+else if (state == "Run")
+{
+	PlayRun();
+}
 ```
 
 **✅ Good**:
 ```csharp
 public abstract class State
 {
-    public abstract void Enter();
-    public abstract void Tick();
-    public abstract void Exit();
+	#region Public Functions
+	public abstract void Enter();
+	public abstract void Tick();
+	public abstract void Exit();
+	#endregion
 }
 
-public class IdleState : State { ... }
-public class RunState : State { ... }
+public class IdleState : State
+{
+	#region Public Functions
+	public override void Enter() { }
+	public override void Tick() { }
+	public override void Exit() { }
+	#endregion
+}
 ```
 
-## Singleton Usage
-Limit Singletons to "Manager" type classes that truly need global access (e.g., `AudioManager`, `GameManager`).
+## Singleton and Dependency Rules
+Read `Ownership` in the Project Settings section of the project's CLAUDE.md.
 
-**Best Practice**:
-- Make the Instance property public but the implementation private.
-- Ensure thread safety if not using Unity's main thread.
-- **Better**: Use a Service Locator or Dependency Injection framework to avoid global state.
+**Team projects** (`Ownership: team`, or the field is missing):
+- Cross-block access through existing manager/system singletons (`.Instance`) is accepted, not a violation.
+- Do not refactor areas owned by others or by the architect.
+- Do not introduce DI frameworks or a service locator unless asked.
+- Before adding new global state, check whether an existing manager should own it.
+
+**Personal projects** (`Ownership: personal`): follow dependency inversion. Inject dependencies through `Init()` or constructor parameters, and avoid adding new singletons.
